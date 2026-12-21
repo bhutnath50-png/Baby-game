@@ -8,14 +8,14 @@ h2{margin:8px;color:#01579B}
 #score{font-size:24px;font-weight:800;color:#01579B}
 #pond{position:relative;width:96vw;max-width:420px;height:62vh;margin:8px auto;
 background:linear-gradient(#4FC3F7,#0288D1);border-radius:20px;overflow:hidden}
-.fish{position:absolute;font-size:62px;cursor:pointer;user-select:none;
+.fish{position:absolute;font-size:68px;cursor:pointer;user-select:none;
 -webkit-tap-highlight-color:transparent}
 .bubble{position:absolute;font-size:22px;opacity:.7}
-#msg{font-size:26px;height:34px}
+#msg{font-size:28px;font-weight:800;height:38px;color:#E65100}
 #jingleBtn{font-size:20px;padding:12px 22px;margin:6px;border:none;
 border-radius:14px;background:#FFD700;font-weight:700;cursor:pointer}
 </style></head><body>
-<h2>🐠 Mach Dhoro! 🐟</h2>
+<h2>🐠 Bivaan er Mach Dhora 🐟</h2>
 <div id="score">🧺 Dhora Mach: 0</div>
 <div id="msg"></div>
 <div id="pond"></div>
@@ -51,43 +51,45 @@ function playPop(){
     o.start(t);o.stop(t+0.2);
   }catch(e){}
 }
+function sayPagla(){
+  try{
+    let u=new SpeechSynthesisUtterance('Bivaan pagla! Bivaan pagla!');
+    u.lang='hi-IN';u.rate=0.95;u.pitch=1.6;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
 function playJingle(){
   const N={C:523,D:587,E:659,F:698,G:784};
   const song=[
-    ['E',1],['E',1],['E',2],
-    ['E',1],['E',1],['E',2],
+    ['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],
     ['E',1],['G',1],['C',1.5],['D',0.5],['E',4],
     ['F',1],['F',1],['F',1.5],['F',0.5],
     ['F',1],['E',1],['E',1],['E',0.5],['E',0.5],
     ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]
   ];
   let time=0;
-  song.forEach(function(note){
-    tone(N[note[0]],0.32,time);
-    time+=note[1]*0.34;
-  });
+  song.forEach(function(note){tone(N[note[0]],0.32,time);time+=note[1]*0.34;});
 }
 function playBajelu(){
   playJingle();
   try{
     let u=new SpeechSynthesisUtterance('Jingle bell wa, jingle bell wa, bajelu!');
     u.lang='hi-IN';u.rate=0.85;u.pitch=1.5;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    speechSynthesis.cancel();speechSynthesis.speak(u);
   }catch(e){}
   document.getElementById('msg').textContent='🎄 Jingle Bell Wa Bajelu! 🎵';
 }
 const pond=document.getElementById('pond');
 const fishes=['🐠','🐟','🐡','🦐','🦀','🐙'];
-const words=['🎉 Bah!','😍 Darun!','👏 Khub Bhalo!','⭐ Wah!','🥳 Aro Dhoro!'];
 function makeFish(){
   let f=document.createElement('div');
   f.className='fish';
   f.textContent=fishes[Math.floor(Math.random()*fishes.length)];
   let fromLeft=Math.random()<0.5;
-  let y=15+Math.random()*(pond.clientHeight-120);
-  let x=fromLeft?-80:pond.clientWidth+10;
-  let speed=(1+Math.random()*1.4)*(fromLeft?1:-1);
+  let y=15+Math.random()*(pond.clientHeight-130);
+  let x=fromLeft?-85:pond.clientWidth+10;
+  let speed=(0.9+Math.random()*1.1)*(fromLeft?1:-1);
   f.style.top=y+'px';f.style.left=x+'px';
   if(!fromLeft)f.style.transform='scaleX(-1)';
   pond.appendChild(f);
@@ -95,26 +97,27 @@ function makeFish(){
   function leave(){
     if(gone)return;gone=true;
     clearInterval(swim);f.remove();
-    setTimeout(makeFish,300);
+    setTimeout(makeFish,600);
   }
   let swim=setInterval(function(){
     x+=speed;
     f.style.left=x+'px';
     f.style.top=(y+Math.sin(x/28)*9)+'px';
-    if(x<-100||x>pond.clientWidth+40)leave();
+    if(x<-110||x>pond.clientWidth+50)leave();
   },30);
   f.onclick=function(){
     if(gone)return;
     score++;
     playPop();
-    if(score%10===0)playBajelu();
+    sayPagla();
+    if(score%10===0)setTimeout(playBajelu,1600);
     document.getElementById('score').textContent='🧺 Dhora Mach: '+score;
-    if(score%10!==0)document.getElementById('msg').textContent=words[Math.floor(Math.random()*words.length)];
+    document.getElementById('msg').textContent='😂 Bivaan Pagla!';
     f.textContent='💦';
     setTimeout(leave,300);
   };
 }
-for(let i=0;i<8;i++)setTimeout(makeFish,i*350);
+for(let i=0;i<4;i++)setTimeout(makeFish,i*600);
 setInterval(function(){
   let b=document.createElement('div');
   b.className='bubble';b.textContent='🫧';
@@ -124,5 +127,5 @@ setInterval(function(){
     y+=3;b.style.bottom=y+'px';
     if(y>pond.clientHeight){clearInterval(up);b.remove();}
   },40);
-},700);
+},900);
 </script></body></html>

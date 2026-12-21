@@ -6,17 +6,20 @@
 body{margin:0;background:#B3E5FC;font-family:system-ui;text-align:center;overflow:hidden}
 h2{margin:8px;color:#01579B}
 #score{font-size:24px;font-weight:800;color:#01579B}
-#pond{position:relative;width:96vw;max-width:420px;height:70vh;margin:8px auto;
+#pond{position:relative;width:96vw;max-width:420px;height:62vh;margin:8px auto;
 background:linear-gradient(#4FC3F7,#0288D1);border-radius:20px;overflow:hidden}
 .fish{position:absolute;font-size:62px;cursor:pointer;user-select:none;
 -webkit-tap-highlight-color:transparent}
 .bubble{position:absolute;font-size:22px;opacity:.7}
 #msg{font-size:26px;height:34px}
+#jingleBtn{font-size:20px;padding:12px 22px;margin:6px;border:none;
+border-radius:14px;background:#FFD700;font-weight:700;cursor:pointer}
 </style></head><body>
 <h2>🐠 Mach Dhoro! 🐟</h2>
 <div id="score">🧺 Dhora Mach: 0</div>
 <div id="msg"></div>
 <div id="pond"></div>
+<button id="jingleBtn" onclick="playBajelu()">🎵 Jingle Bell Wa Bajelu</button>
 <script>
 let score=0;
 let audioCtx=null;
@@ -28,14 +31,52 @@ function tone(freq,dur,delay){
     let o=audioCtx.createOscillator(),g=audioCtx.createGain();
     o.connect(g);g.connect(audioCtx.destination);
     o.type='sine';o.frequency.setValueAtTime(freq,t);
-    o.frequency.exponentialRampToValueAtTime(freq*2,t+dur);
-    g.gain.setValueAtTime(0.35,t);
+    g.gain.setValueAtTime(0.3,t);
     g.gain.exponentialRampToValueAtTime(0.01,t+dur+0.05);
     o.start(t);o.stop(t+dur+0.05);
   }catch(e){}
 }
-function playPop(){tone(500,0.15,0);}
-function playWin(){[523,659,784,1047].forEach(function(f,i){tone(f,0.3,i*0.14);});}
+function playPop(){
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    let t=audioCtx.currentTime;
+    let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='sine';
+    o.frequency.setValueAtTime(500,t);
+    o.frequency.exponentialRampToValueAtTime(1100,t+0.15);
+    g.gain.setValueAtTime(0.35,t);
+    g.gain.exponentialRampToValueAtTime(0.01,t+0.2);
+    o.start(t);o.stop(t+0.2);
+  }catch(e){}
+}
+function playJingle(){
+  const N={C:523,D:587,E:659,F:698,G:784};
+  const song=[
+    ['E',1],['E',1],['E',2],
+    ['E',1],['E',1],['E',2],
+    ['E',1],['G',1],['C',1.5],['D',0.5],['E',4],
+    ['F',1],['F',1],['F',1.5],['F',0.5],
+    ['F',1],['E',1],['E',1],['E',0.5],['E',0.5],
+    ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]
+  ];
+  let time=0;
+  song.forEach(function(note){
+    tone(N[note[0]],0.32,time);
+    time+=note[1]*0.34;
+  });
+}
+function playBajelu(){
+  playJingle();
+  try{
+    let u=new SpeechSynthesisUtterance('Jingle bell wa, jingle bell wa, bajelu!');
+    u.lang='hi-IN';u.rate=0.85;u.pitch=1.5;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
+  document.getElementById('msg').textContent='🎄 Jingle Bell Wa Bajelu! 🎵';
+}
 const pond=document.getElementById('pond');
 const fishes=['🐠','🐟','🐡','🦐','🦀','🐙'];
 const words=['🎉 Bah!','😍 Darun!','👏 Khub Bhalo!','⭐ Wah!','🥳 Aro Dhoro!'];
@@ -66,9 +107,9 @@ function makeFish(){
     if(gone)return;
     score++;
     playPop();
-    if(score%10===0)playWin();
+    if(score%10===0)playBajelu();
     document.getElementById('score').textContent='🧺 Dhora Mach: '+score;
-    document.getElementById('msg').textContent=words[Math.floor(Math.random()*words.length)];
+    if(score%10!==0)document.getElementById('msg').textContent=words[Math.floor(Math.random()*words.length)];
     f.textContent='💦';
     setTimeout(leave,300);
   };

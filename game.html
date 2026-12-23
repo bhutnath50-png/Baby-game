@@ -1,131 +1,93 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Mach Dhora 🐠</title>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⛄ Snowman Game</title>
 <style>
-body{margin:0;background:#B3E5FC;font-family:system-ui;text-align:center;overflow:hidden}
-h2{margin:8px;color:#01579B}
-#score{font-size:24px;font-weight:800;color:#01579B}
-#pond{position:relative;width:96vw;max-width:420px;height:62vh;margin:8px auto;
-background:linear-gradient(#4FC3F7,#0288D1);border-radius:20px;overflow:hidden}
-.fish{position:absolute;font-size:68px;cursor:pointer;user-select:none;
--webkit-tap-highlight-color:transparent}
-.bubble{position:absolute;font-size:22px;opacity:.7}
-#msg{font-size:28px;font-weight:800;height:38px;color:#E65100}
-#jingleBtn{font-size:20px;padding:12px 22px;margin:6px;border:none;
-border-radius:14px;background:#FFD700;font-weight:700;cursor:pointer}
+*{box-sizing:border-box;margin:0;font-family:system-ui;user-select:none;-webkit-user-select:none;touch-action:none}
+body{background:linear-gradient(#0b2a5b,#1a5c8a);min-height:100vh;overflow:hidden;text-align:center;color:#fff}
+h1{margin:12px 0 2px;font-size:34px;text-shadow:0 0 18px gold;animation:glow 1.5s infinite alternate}
+@keyframes glow{from{text-shadow:0 0 8px gold}to{text-shadow:0 0 28px #ff5b5b}}
+#msg{font-size:18px;font-weight:700;min-height:28px;color:#ffe27a}
+#stage{position:relative;width:340px;height:430px;margin:4px auto}
+.target{position:absolute;border:3px dashed #ffffff88;border-radius:50%}
+.part{position:absolute;cursor:grab;z-index:5;display:flex;align-items:center;justify-content:center}
+.part.placed{cursor:default}
+#tray{position:relative;background:#ffffff22;border-top:3px solid #fff5;padding:10px;min-height:150px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start}
+#tray .part{position:relative}
+.snowball{background:radial-gradient(circle at 35% 30%,#fff,#cfe8ff);border-radius:50%;box-shadow:inset -8px -8px 18px #a9cdea}
+#bubble{position:absolute;top:6px;right:-6px;background:#fff;color:#c0392b;font-weight:900;padding:10px 14px;border-radius:18px;font-size:17px;display:none;z-index:20;box-shadow:0 4px 14px #0006;animation:pop .3s}
+@keyframes pop{from{transform:scale(.4)}to{transform:scale(1)}}
+.flake{position:fixed;top:-20px;color:#fff;animation:fall linear infinite;pointer-events:none;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+button{background:#c0392b;color:#fff;border:none;padding:12px 26px;border-radius:30px;font-size:17px;font-weight:800;margin:10px;cursor:pointer}
+.tree{position:absolute;bottom:0;font-size:90px;z-index:0}
 </style></head><body>
-<h2>🐠 Bivaan er Mach Dhora 🐟</h2>
-<div id="score">🧺 Dhora Mach: 0</div>
-<div id="msg"></div>
-<div id="pond"></div>
-<button id="jingleBtn" onclick="playBajelu()">🎵 Jingle Bell Wa Bajelu</button>
+<h1>🎄 Merry Christmas 🎄</h1>
+<div id="msg">⛄ Parts gulo tane thik jaygay bosao!</div>
+<div id="stage">
+<div class="tree" style="left:-70px">🎄</div><div class="tree" style="right:-70px">🎄</div>
+<div id="bubble">Thank you everyone! ⛄❤️</div>
+</div>
+<div id="tray"></div>
+<button onclick="location.reload()">🔄 Abar Khelo</button>
 <script>
-let score=0;
-let audioCtx=null;
-function tone(freq,dur,delay){
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    let t=audioCtx.currentTime+(delay||0);
-    let o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.connect(g);g.connect(audioCtx.destination);
-    o.type='sine';o.frequency.setValueAtTime(freq,t);
-    g.gain.setValueAtTime(0.3,t);
-    g.gain.exponentialRampToValueAtTime(0.01,t+dur+0.05);
-    o.start(t);o.stop(t+dur+0.05);
-  }catch(e){}
-}
-function playPop(){
-  try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    let t=audioCtx.currentTime;
-    let o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.connect(g);g.connect(audioCtx.destination);
-    o.type='sine';
-    o.frequency.setValueAtTime(500,t);
-    o.frequency.exponentialRampToValueAtTime(1100,t+0.15);
-    g.gain.setValueAtTime(0.35,t);
-    g.gain.exponentialRampToValueAtTime(0.01,t+0.2);
-    o.start(t);o.stop(t+0.2);
-  }catch(e){}
-}
-function sayPagla(){
-  try{
-    let u=new SpeechSynthesisUtterance('Bivaan pagla! Bivaan pagla!');
-    u.lang='hi-IN';u.rate=0.95;u.pitch=1.6;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-  }catch(e){}
-}
-function playJingle(){
-  const N={C:523,D:587,E:659,F:698,G:784};
-  const song=[
-    ['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],
-    ['E',1],['G',1],['C',1.5],['D',0.5],['E',4],
-    ['F',1],['F',1],['F',1.5],['F',0.5],
-    ['F',1],['E',1],['E',1],['E',0.5],['E',0.5],
-    ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]
-  ];
-  let time=0;
-  song.forEach(function(note){tone(N[note[0]],0.32,time);time+=note[1]*0.34;});
-}
-function playBajelu(){
-  playJingle();
-  try{
-    let u=new SpeechSynthesisUtterance('Jingle bell wa, jingle bell wa, bajelu!');
-    u.lang='hi-IN';u.rate=0.85;u.pitch=1.5;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
-  document.getElementById('msg').textContent='🎄 Jingle Bell Wa Bajelu! 🎵';
-}
-const pond=document.getElementById('pond');
-const fishes=['🐠','🐟','🐡','🦐','🦀','🐙'];
-function makeFish(){
-  let f=document.createElement('div');
-  f.className='fish';
-  f.textContent=fishes[Math.floor(Math.random()*fishes.length)];
-  let fromLeft=Math.random()<0.5;
-  let y=15+Math.random()*(pond.clientHeight-130);
-  let x=fromLeft?-85:pond.clientWidth+10;
-  let speed=(0.9+Math.random()*1.1)*(fromLeft?1:-1);
-  f.style.top=y+'px';f.style.left=x+'px';
-  if(!fromLeft)f.style.transform='scaleX(-1)';
-  pond.appendChild(f);
-  let gone=false;
-  function leave(){
-    if(gone)return;gone=true;
-    clearInterval(swim);f.remove();
-    setTimeout(makeFish,600);
+var PARTS=[
+ {id:'body',label:'Body',w:190,h:190,x:75,y:235,html:'<div class="snowball" style="width:190px;height:190px"></div>'},
+ {id:'head',label:'Matha',w:120,h:120,x:110,y:125,html:'<div class="snowball" style="width:120px;height:120px"></div>'},
+ {id:'hat',label:'Topi',w:110,h:80,x:115,y:52,html:'<div style="font-size:78px;line-height:80px">🎩</div>'},
+ {id:'eyeL',label:'Chokh',w:34,h:34,x:128,y:158,html:'<div style="font-size:30px">👁️</div>'},
+ {id:'eyeR',label:'Chokh',w:34,h:34,x:178,y:158,html:'<div style="font-size:30px">👁️</div>'},
+ {id:'nose',label:'Gajor Nak',w:60,h:34,x:148,y:182,html:'<div style="font-size:34px;transform:rotate(90deg)">🥕</div>'},
+ {id:'mouth',label:'Mukh',w:60,h:34,x:140,y:205,html:'<div style="font-size:34px">👄</div>'},
+ {id:'scarf',label:'Scarf',w:130,h:50,x:105,y:228,html:'<div style="font-size:52px">🧣</div>'},
+ {id:'armL',label:'Haat',w:80,h:50,x:8,y:270,html:'<div style="font-size:52px;transform:scaleX(-1)">🪵</div>'},
+ {id:'armR',label:'Haat',w:80,h:50,x:252,y:270,html:'<div style="font-size:52px">🪵</div>'},
+ {id:'btn1',label:'Button',w:36,h:36,x:152,y:292,html:'<div style="font-size:32px">🔴</div>'},
+ {id:'btn2',label:'Button',w:36,h:36,x:152,y:336,html:'<div style="font-size:32px">🟢</div>'},
+ {id:'btn3',label:'Button',w:36,h:36,x:152,y:380,html:'<div style="font-size:32px">🔵</div>'}
+];
+var stage=document.getElementById('stage'),tray=document.getElementById('tray'),done=0;
+PARTS.slice().sort(function(){return Math.random()-.5;}).forEach(function(p){
+ var t=document.createElement('div');t.className='target';t.id='t-'+p.id;
+ t.style.cssText='left:'+p.x+'px;top:'+p.y+'px;width:'+p.w+'px;height:'+p.h+'px';stage.appendChild(t);
+ var el=document.createElement('div');el.className='part';el.dataset.id=p.id;el.title=p.label;
+ el.style.width=Math.min(p.w,86)+'px';el.style.height=Math.min(p.h,86)+'px';
+ el.innerHTML='<div style="transform:scale('+(Math.min(p.w,86)/p.w)+');transform-origin:center;width:'+p.w+'px;height:'+p.h+'px;display:flex;align-items:center;justify-content:center;flex:none">'+p.html+'</div>';
+ tray.appendChild(el);makeDrag(el,p);
+});
+function say(txt){try{var u=new SpeechSynthesisUtterance(txt);u.lang='en-US';u.rate=.95;u.pitch=1.3;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function makeDrag(el,p){
+ el.addEventListener('pointerdown',function(e){
+  if(el.classList.contains('placed'))return;e.preventDefault();
+  var r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  stage.appendChild(el);el.style.position='absolute';el.style.zIndex=30;
+  el.style.width=p.w+'px';el.style.height=p.h+'px';
+  el.firstChild.style.transform='scale(1)';
+  var ox=e.clientX-r.left,oy=e.clientY-r.top;
+  function move(ev){el.style.left=(ev.clientX-sr.left-ox*(p.w/r.width))+'px';el.style.top=(ev.clientY-sr.top-oy*(p.h/r.height))+'px';}
+  move(e);
+  function up(ev){
+   document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);
+   var cx=parseFloat(el.style.left)+p.w/2,cy=parseFloat(el.style.top)+p.h/2;
+   var tx=p.x+p.w/2,ty=p.y+p.h/2;
+   if(Math.hypot(cx-tx,cy-ty)<75){
+     el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.zIndex=p.id=='body'?2:(p.id=='head'?3:10);
+     el.classList.add('placed');document.getElementById('t-'+p.id).style.display='none';done++;
+     var b=document.getElementById('bubble');b.style.display='block';
+     document.getElementById('msg').innerText='✅ '+p.label+' bose geche! ('+done+'/'+PARTS.length+')';
+     say('Thank you everyone!');
+     setTimeout(function(){b.style.display='none';},2200);
+     if(done==PARTS.length){document.getElementById('msg').innerText='🎉🎄 Merry Christmas! Snowman ready! ⛄🎉';b.innerText='Merry Christmas everyone! 🎄⛄';b.style.display='block';say('Merry Christmas everyone! Thank you everyone!');}
+   }else{
+     document.getElementById('msg').innerText='❌ Ota okhane na, abar try koro!';
+     el.style.position='relative';el.style.left='';el.style.top='';
+     el.style.width=Math.min(p.w,86)+'px';el.style.height=Math.min(p.h,86)+'px';
+     el.firstChild.style.transform='scale('+(Math.min(p.w,86)/p.w)+')';tray.appendChild(el);
+   }
   }
-  let swim=setInterval(function(){
-    x+=speed;
-    f.style.left=x+'px';
-    f.style.top=(y+Math.sin(x/28)*9)+'px';
-    if(x<-110||x>pond.clientWidth+50)leave();
-  },30);
-  f.onclick=function(){
-    if(gone)return;
-    score++;
-    playPop();
-    sayPagla();
-    if(score%10===0)setTimeout(playBajelu,1600);
-    document.getElementById('score').textContent='🧺 Dhora Mach: '+score;
-    document.getElementById('msg').textContent='😂 Bivaan Pagla!';
-    f.textContent='💦';
-    setTimeout(leave,300);
-  };
+  document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);
+ });
 }
-for(let i=0;i<4;i++)setTimeout(makeFish,i*600);
-setInterval(function(){
-  let b=document.createElement('div');
-  b.className='bubble';b.textContent='🫧';
-  b.style.left=(Math.random()*90)+'%';b.style.bottom='0';
-  pond.appendChild(b);
-  let y=0,up=setInterval(function(){
-    y+=3;b.style.bottom=y+'px';
-    if(y>pond.clientHeight){clearInterval(up);b.remove();}
-  },40);
-},900);
+for(var i=0;i<50;i++){var f=document.createElement('div');f.className='flake';f.innerText='❄️';
+f.style.left=Math.random()*100+'vw';f.style.fontSize=(10+Math.random()*18)+'px';
+f.style.animationDuration=(4+Math.random()*6)+'s';f.style.animationDelay=(-Math.random()*8)+'s';document.body.appendChild(f);}
 </script></body></html>
